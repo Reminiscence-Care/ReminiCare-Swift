@@ -84,6 +84,7 @@ public struct ServiceHealthChecker: Sendable {
             let settings = factory.llmConfig()
             return "\(settings.displayName) \(settings.model)"
         case .image: return factory.imageConfig().displayName
+        case .speechRecognition where config.usesTaigiAsr: return "Taiwan Tongues 台語辨識（自架）"
         case .speechRecognition where config.usesAppleSpeech: return "Apple 離線辨識（國語）"
         case .speechRecognition, .speechSynthesis: return speech.label
         }
@@ -107,6 +108,7 @@ public struct ServiceHealthChecker: Sendable {
         switch kind {
         case .llm: await checkLlm()
         case .image: await checkImage()
+        case .speechRecognition where config.usesTaigiAsr: await checkTaigiAsr()
         case .speechRecognition where config.usesAppleSpeech:
             // On-device: nothing to reach; only whether this iPad has the zh-TW model.
             (await AppleSpeechRecognizer.isAvailable() ? HealthStatus.ok : .notConfigured, nil)
@@ -246,6 +248,15 @@ public struct ServiceHealthChecker: Sendable {
         let outcome = await synthesizer.synthesizeReporting("測試", language: .mandarin)
         if outcome.audio != nil { return (.ok, outcome.statusCode) }
         return (Self.status(forDetail: outcome.detail ?? "server"), outcome.statusCode)
+    }
+
+    private func checkTaigiAsr() async -> (HealthStatus, Int?) {
+        guard let url = TaigiAsrRecognizer.endpoint(key(ConfigKey.taigiAsrURL), path: "/health") else { return (.notConfigured, nil) }
+        switch await send(URLRequest(url: url)) {
+        case .failure(let status): return (status, nil)
+        case .success(let response):
+            return (response.code == 200 ? .ok : response.code == 404 ? .invalidKey : .serverError, response.code)
+        }
     }
 
     private func checkNckuStt() async -> (HealthStatus, Int?) {
