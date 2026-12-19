@@ -248,6 +248,7 @@ public final class AppLog: ObservableObject, @unchecked Sendable {
         "keyWorkerFetched": "已從 Key Worker 取得 Key（數量見進度欄）",
         "keyWorkerFailed": "Key Worker 取得 Key 失敗，沿用已存的 Key",
         "appleSpeech": "Apple 離線辨識（國語）",
+        "taigiAsr": "Taiwan Tongues 台語辨識（自架）",
         "appleSpeechDenied": "Apple 語音辨識權限未允許",
         "appleSpeechUnavailable": "Apple 離線辨識不可用（需要 iPadOS 26）",
         "appleSpeechEmptyResult": "Apple 辨識結束但沒有文字",

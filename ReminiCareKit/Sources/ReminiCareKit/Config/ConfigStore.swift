@@ -32,6 +32,7 @@ public enum ConfigKey {
     public static let nckuSttModel = "NCKU_STT_MODEL"
     public static let nckuSttToMandarin = "NCKU_STT_TO_MANDARIN"
     public static let appleSpeech = "STT_APPLE_ON_DEVICE"
+    public static let taigiAsrURL = "TAIGI_ASR_URL"
     public static let errorReportURL = "ERROR_REPORT_URL"
     public static let defaultErrorReportURL = "https://reminicare-report-api.hding49.workers.dev"
     public static let defaultNckuSttURL = "http://140.116.245.149:5002/proxy"
@@ -73,7 +74,7 @@ public final class ConfigStore: @unchecked Sendable {
         "NVIDIA_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY", "SILICONFLOW_API_KEY",
         "CLOUDFLARE_IMAGE_APP_TOKEN", "CUSTOM_LLM_API_KEY", "CUSTOM_IMAGE_API_KEY",
         "NCKU_TTS_TOKEN", "NCKU_STT_TOKEN", "YATING_API_KEY", "GROQ_API_KEY", ConfigKey.speechWorkerToken,
-        ConfigKey.keyWorkerToken,
+        ConfigKey.keyWorkerToken, ConfigKey.taigiAsrURL,
     ]
 
     public static let fields: [ConfigField] = [
@@ -112,6 +113,7 @@ public final class ConfigStore: @unchecked Sendable {
         ConfigField(ConfigKey.nckuSttModel, "成大 STT 模型", hint: NckuSttModel.medical.rawValue, secure: false, default: NckuSttModel.medical.rawValue),
         ConfigField(ConfigKey.nckuSttToMandarin, "成大台語辨識結果用 AI 轉華語", hint: "true", secure: false, default: "true"),
         ConfigField(ConfigKey.appleSpeech, "國語辨識改用 Apple 離線辨識", hint: "false", secure: false, default: "false"),
+        ConfigField(ConfigKey.taigiAsrURL, "台語辨識網址（Taiwan Tongues 自架，填了就改用它辨識）", hint: "https://….trycloudflare.com/<密碼>"),
         ConfigField(ConfigKey.keyWorkerEnabled, "從 Key Worker 取得 Key", hint: "false", secure: false, default: "false"),
         ConfigField(ConfigKey.keyWorkerURL, "Key Worker 網址", hint: "https://reminicare-key-api.<subdomain>.workers.dev", secure: false, default: ConfigKey.defaultKeyWorkerURL),
         ConfigField(ConfigKey.keyWorkerToken, "Key Worker Token", hint: "與 Key Worker APP_TOKEN 相同的值"),
@@ -244,8 +246,10 @@ public final class ConfigStore: @unchecked Sendable {
     /// NCKU's medical model writes Taiwanese as Taiwanese Hanzi; translate answers to Mandarin (on unless turned off).
     /// Recognition by Apple's on-device zh-TW model instead of the speech service (playback is unchanged).
     public var usesAppleSpeech: Bool { value(ConfigKey.appleSpeech) == "true" }
+    /// Recognition by the self-hosted Taiwan Tongues server; it wins over Apple and the speech service.
+    public var usesTaigiAsr: Bool { !value(ConfigKey.taigiAsrURL).trimmingCharacters(in: .whitespaces).isEmpty }
     public var translatesTranscriptToMandarin: Bool {
-        !usesAppleSpeech && SpeechProvider(value(ConfigKey.speechProvider)) == .ncku && nckuSttModel == .medical
+        !usesTaigiAsr && !usesAppleSpeech && SpeechProvider(value(ConfigKey.speechProvider)) == .ncku && nckuSttModel == .medical
             && value(ConfigKey.nckuSttToMandarin) != "false"
     }
 

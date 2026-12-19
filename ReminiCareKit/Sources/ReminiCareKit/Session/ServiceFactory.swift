@@ -72,6 +72,7 @@ public struct ServiceFactory: Sendable {
 
     func baseRecognizer() -> SpeechRecognizer {
         let config = config
+        if config.usesTaigiAsr { return TaigiAsrRecognizer(url: { config.value(ConfigKey.taigiAsrURL) }) }
         if config.usesAppleSpeech { return AppleSpeechRecognizer() }
         switch speech {
         case .ncku:

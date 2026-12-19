@@ -56,6 +56,7 @@ wsl.exe -d Debian -- bash -l /mnt/d/NCKU/Grade3-2/IMIS/FinalProject/Flutter/Remi
 - 自我介紹**不**校正：稱呼不自動改字，同音由人確認。
 - 成大 STT 每段 5 秒整段送出（`WavAudio.split`）；App 自己的上限 `maximumBodyBytes` 是 640 KB，因為 base64＋網址編碼後 5 秒會到 310–360 KB，舊的 240 KB 上限曾把每段從正中間再切半、切斷字詞（回報 #8）。伺服器回 413 時才在中間附近最安靜處重切。成大 STT 模型可選（`NCKU_STT_MODEL`，`NckuSttModel`）：預設 `TA and ZH Medical V1`，台語輸出台語漢字、較準；`Chinese & Taiwanese` 會直接把台語翻成華語，但常聽錯（2026-11-10 用合成台語比較）。用 Medical 時 `NCKU_STT_TO_MANDARIN`（預設開）會用 LLM 把回答翻成華語，**翻譯後不再做 AI 校正**（曾把翻好的「吃飽」依主題改成「划船」，回報 #7）（`ReminiscenceAI.mandarinTranscript`，失敗、逾時或變長太多就沿用原文；原文存 `rawText`）。自我介紹不翻。
 - Apple 離線辨識（`STT_APPLE_ON_DEVICE`，預設關，`Speech/AppleSpeechRecognizer.swift`）：開啟後辨識改用 iPadOS 26 的 `SpeechAnalyzer`＋`SpeechTranscriber`（zh-TW，第一次用會自動下載模型），播放仍用語音服務。舊的 `SFSpeechRecognizer` 離線模式在測試 iPad 上回報可用卻只回空字串（回報 #5、#6），不使用；iPadOS 26 以下直接報錯，不改走 Apple 伺服器。只懂國語。設定頁「錄音測試」的「Apple 辨識診斷」（`AppleSpeechDiagnostics`）可用同一段錄音比較各種 Apple 辨識方式。availability 要同時寫 `iOS 26, macOS 26`，否則 CI（macOS）編不過。權限說明 `NSSpeechRecognitionUsageDescription` 在 pbxproj 和 `Config/xtool-Info.plist` 各一份。真正的辨識只能在 iPad 驗證。
+- 自架台語辨識（`TAIGI_ASR_URL`，`Speech/TaigiAsrRecognizer.swift`＋`taigi-asr/`）：填了網址就一律改用它辨識，優先於 Apple 離線辨識，也不再做台語轉華語（它直接輸出華語）。網址含伺服器的路徑密碼，屬機密。伺服器是 Taiwan Tongues ASR CE 跑在使用者自己的電腦（GPU），經 Cloudflare 快速通道對外，網址重啟會變。
 - 辨識不能用時的備案：回答與修圖畫面有「打字回答」「打字描述要修改的地方」→ `submitTypedText`，打的字直接生圖，不校正、不進確認畫面（Log `typedAnswer`）。
 - 錄音不再直接刪：`clearPendingAudio` 把檔案移進 `RecentRecordings`（`tmp/reminicare_recent/`，最新 5 段、24 小時），給回報附錄音用。
 

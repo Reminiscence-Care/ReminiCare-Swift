@@ -134,6 +134,11 @@ struct SettingsView: View {
                     Text("開啟後，App 每次啟動都會向 Worker 取得成大 STT／TTS Token、語音 Worker Token、Cloudflare 生圖 Token，並覆蓋手動填的值；Worker 連不上時沿用已存的值。要改用手動填的值請關閉。語言模型和 OpenAI 生圖的 Key 一律在上方手動填。")
                 }
                 Section("語音辨識文字") {
+                    ForEach(ConfigStore.fields.filter { $0.key == ConfigKey.taigiAsrURL }) { field in
+                        fieldRow(field)
+                    }
+                    Text("填入自架的 Taiwan Tongues 網址後，辨識一律改用它（國語、台語都聽得懂，台語直接輸出華語），優先於下方的 Apple 離線辨識；清空就恢復原本的辨識。架設的電腦必須開著。")
+                        .font(.caption).foregroundStyle(.secondary)
                     Toggle("國語辨識改用 Apple 離線辨識", isOn: toggle(ConfigKey.appleSpeech, default: false))
                     Text(AppleSpeechRecognizer.isSupportedOS
                         ? "用 iPad 內建的繁體中文語音模型（iPadOS 26 的 SpeechAnalyzer），不花額度，錄音不會離開 iPad；第一次使用會先下載模型，需要網路。只聽得懂國語，台語請關掉。語音播放仍用上方選的服務。"
